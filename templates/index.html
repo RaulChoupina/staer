@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Mapa ADS-B</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/bbecquet/Leaflet.RotatedMarker/leaflet.rotatedMarker.js"></script>
+
+  <style>
+    html, body { margin:0; padding:0; height:100%; width:100%; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+    #container { display:flex; height:100vh; width:100vw; }
+    #sidebar {
+      width: 360px; min-width: 320px; max-width: 420px;
+      background:#111827; color:#e5e7eb; padding:10px; box-sizing:border-box;
+      overflow:auto; border-right:1px solid #374151;
+    }
+    #map { flex:1; }
+
+    .section-title { font-size: 0.95rem; font-weight:700; margin: 8px 0; }
+    label { display:block; font-size:0.85rem; margin-top:8px; color:#cbd5e1; }
+    input, select {
+      width:100%; padding:8px; margin-top:4px; border-radius:8px; border:1px solid #374151;
+      background:#0b1220; color:#e5e7eb;
+    }
+    .row { display:flex; gap:8px; }
+    .row > div { flex:1; }
+    button {
+      width:100%; margin-top:10px; padding:10px; border-radius:10px; border:0;
+      background:#2563eb; color:white; font-weight:700; cursor:pointer;
+    }
+    button:hover { filter: brightness(1.05); }
+
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:0.8rem; }
+    thead { position:sticky; top:0; background:#1f2937; }
+    th, td { padding:6px; border-bottom:1px solid #1f2937; }
+    tr:hover { background:#374151; cursor:pointer; }
+
+    .hint { font-size:0.75rem; color:#94a3b8; margin-top:6px; }
+  </style>
+</head>
+
+<body>
+<div id="container">
+  <div id="sidebar">
+    <div class="section-title">Filtros</div>
+
+    <label>Prefixo do voo (ex: TAP, RYR, IBE)</label>
+    <input id="flight_prefix" placeholder="ex: TAP" />
+
+    <div class="row">
+      <div>
+        <label>Altura mínima (ft)</label>
+        <input id="min_alt" type="number" placeholder="ex: 5000" />
+      </div>
+      <div>
+        <label>Altura máxima (ft)</label>
+        <input id="max_alt" type="number" placeholder="ex: 35000" />
+      </div>
+    </div>
+
+    <label>Airport (proximidade)</label>
+    <select id="airport">
+      <option value="">(sem filtro)</option>
+      <option value="LPPR">LPPR - Porto</option>
+      <option value="LPPT">LPPT - Lisboa</option>
+      <option value="LPFR">LPFR - Faro</option>
+    </select>
+
+    <label>Raio (km) — usado com Airport</label>
+    <input id="radius_km" type="number" placeholder="ex: 80" />
+
+    <label>
+      <input id="only_in_map" type="checkbox" checked />
+      Só aviões dentro da área do mapa (espaço aéreo visível)
+    </label>
+
+    <label>Ativos nos últimos (segundos)</label>
+    <input id="max_age" type="number" value="60" />
+
+    <button id="applyBtn">Aplicar filtros</button>
+    <div class="hint">
+      Dica: aproxima/afasta e move o mapa; se “Só dentro do mapa” estiver ativo, os resultados seguem a área visível.
+    </div>
+
+    <div class="section-title">Aeronaves</div>
+    <table id="aircraft-table">
+      <thead>
+      <tr>
+        <th>Flight</th>
+        <th>Alt</th>
+        <th>Spd</th>
+      </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="map"></div>
+</div>
+
+<script src="/static/main.js"></script>
+</body>
+</html>
